@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraftStack Studio — Modern Web Development & Full-Stack Engineering</title>
+  <meta name="description" content="CraftStack Studio builds fast, responsive websites, multi-page directories, and full-stack web apps using Next.js, React, TypeScript, Tailwind CSS, and Java Spring Boot / PostgreSQL." />
+
+  <!-- Google Fonts: Plus Jakarta Sans, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#070B14',
+              900: '#0B1120',
+              850: '#0F172A',
+              800: '#162036',
+            },
+            brand: {
+              indigo: '#6366F1',
+              teal: '#14B8A6',
+            },
+          },
+          boxShadow: {
+            glow: '0 0 40px -10px rgba(99, 102, 241, 0.35)',
+            teal: '0 0 36px -10px rgba(20, 184, 166, 0.3)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Subtle background grid & dot texture for hero */
+    .hero-grid {
+      background-image:
+        radial-gradient(rgba(99, 102, 241, 0.16) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px, 56px 56px, 56px 56px;
+    }
+    html:not(.dark) .hero-grid {
+      background-image:
+        radial-gradient(rgba(99, 102, 241, 0.15) 1px, transparent 1px),
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Rotating globe animation for Nirmaya Global mockup */
+    @keyframes globe-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .globe-orbit {
+      transform-origin: center;
+      animation: globe-spin 28s linear infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .animate-pulse-dot {
+      animation: pulse-dot 2.2s ease-in-out infinite;
+    }
+
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.28);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 9999px;
+      background: #6366F1;
+      border: 3px solid #ffffff;
+      margin-top: -7px;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.5);
+    }
+
+    /* Accordion smooth transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+    .accordion-item[data-open="true"] .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-item[data-open="true"] .accordion-icon {
+      transform: rotate(45deg);
+    }
+
+    /* Mobile viewport preview scaling */
+    .preview-shell {
+      transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Toast slide-in */
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: toast-in 0.25s ease-out forwards;
+    }
+
+    /* Prevent horizontal overflow */
+    body {
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#070B14] dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Ambient radial glow backdrop -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-32 left-1/4 h-[520px] w-[520px] rounded-full bg-indigo-600/15 dark:bg-indigo-500/15 blur-[120px]"></div>
+    <div class="absolute top-64 right-0 h-[440px] w-[440px] rounded-full bg-teal-500/10 dark:bg-teal-400/10 blur-[120px]"></div>
+  </div>
+
+  <!-- ================= HEADER / NAVBAR ================= -->
+  <header id="site-header" class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#070B14]/80 backdrop-blur-xl transition-colors duration-300">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg p-1">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-teal-400 shadow-glow">
+          <!-- Geometric inline SVG mark -->
+          <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L3 7l9 5 9-5-9-5z" />
+            <path d="M3 12l9 5 9-5" />
+            <path d="M3 17l9 5 9-5" />
+          </svg>
+        </span>
+        <span id="brand-name-header" class="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">CraftStack Studio</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-1" aria-label="Primary">
+        <a href="#services" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">Services</a>
+        <a href="#work" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">Work</a>
+        <a href="#process" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">Process</a>
+        <a href="#tech" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">Tech Stack</a>
+        <a href="#pricing" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">Pricing</a>
+        <a href="#faq" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">FAQ</a>
+      </nav>
+
+      <!-- Desktop Actions -->
+      <div class="hidden sm:flex items-center gap-2.5">
+        <!-- Currency Toggle -->
+        <div class="flex items-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-900/80 p-0.5 font-mono text-xs" role="group" aria-label="Currency selector">
+          <button type="button" data-currency-btn="INR" class="currency-btn rounded-lg px-2.5 py-1.5 font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">INR ₹</button>
+          <button type="button" data-currency-btn="USD" class="currency-btn rounded-lg px-2.5 py-1.5 font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">USD $</button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" type="button" aria-label="Toggle dark and light theme" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-indigo-500/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg class="hidden dark:block h-4 w-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg class="block dark:hidden h-4 w-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Primary CTA -->
+        <a href="#contact" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-teal-500 px-4 py-2 text-sm font-semibold text-white shadow-glow hover:opacity-95 active:scale-[0.98] transition-all">
+          Start a Project
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <div class="flex sm:hidden items-center gap-2">
+        <button id="theme-toggle-mobile" type="button" aria-label="Toggle theme" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200">
+          <svg class="hidden dark:block h-4 w-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="block dark:hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200">
+          <svg id="menu-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg id="menu-icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Slide-down Panel -->
+    <div id="mobile-menu" class="hidden sm:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] px-4 py-4 space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        <a href="#services" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Services</a>
+        <a href="#work" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Work</a>
+        <a href="#process" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Process</a>
+        <a href="#tech" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Tech Stack</a>
+        <a href="#pricing" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Pricing</a>
+        <a href="#faq" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">FAQ</a>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 p-0.5 font-mono text-xs">
+          <button type="button" data-currency-btn="INR" class="currency-btn rounded-lg px-2.5 py-1.5 font-semibold">INR ₹</button>
+          <button type="button" data-currency-btn="USD" class="currency-btn rounded-lg px-2.5 py-1.5 font-semibold">USD $</button>
+        </div>
+        <a href="#contact" class="mobile-nav-link rounded-xl bg-gradient-to-r from-indigo-500 to-teal-500 px-4 py-2 text-sm font-semibold text-white">Start a Project</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================= HERO SECTION ================= -->
+    <section class="hero-grid relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800/70">
+      <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div class="grid items-center gap-12 lg:grid-cols-12">
+          <!-- Left Column -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300">
+              <span class="h-2 w-2 rounded-full bg-teal-400 animate-pulse-dot"></span>
+              <span id="availability-badge">Booking Q1 2027 Projects</span>
+            </div>
+
+            <h1 class="font-display text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-[3.4rem]">
+              Websites &amp; Web Apps Built for
+              <span class="bg-gradient-to-r from-indigo-500 via-indigo-400 to-teal-400 bg-clip-text text-transparent">Speed, Scale, and Conversion.</span>
+            </h1>
+
+            <p class="max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+              Custom frontends, full-stack platforms, and responsive business websites engineered with
+              <span class="font-medium text-slate-900 dark:text-white">Next.js, React, TypeScript, Tailwind CSS</span>,
+              and <span class="font-medium text-slate-900 dark:text-white">Java Spring Boot / PostgreSQL</span> architectures.
+            </p>
+
+            <!-- Hero CTAs -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#work" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-teal-500 px-6 py-3.5 text-sm font-semibold text-white shadow-glow hover:opacity-95 active:scale-[0.98] transition-all">
+                Explore Selected Work
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+              </a>
+              <a href="#estimator" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 px-6 py-3.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-indigo-500/60 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all">
+                Get a Free Estimate
+              </a>
+            </div>
+
+            <!-- Engineering Standards Strip -->
+            <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-200 dark:border-slate-800/80 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2">
+              <div class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+                <svg class="h-4 w-4 text-teal-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                Mobile-First Responsive
+              </div>
+              <div class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+                <svg class="h-4 w-4 text-teal-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                SEO &amp; Core Web Vitals Ready
+              </div>
+              <div class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+                <svg class="h-4 w-4 text-teal-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                Clean Modular Code
+              </div>
+              <div class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+                <svg class="h-4 w-4 text-teal-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                Direct Developer Access
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive Browser Showcase Widget -->
+          <div class="lg:col-span-6">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] shadow-2xl overflow-hidden">
+              <!-- Browser Top Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-[#0B1120] px-4 py-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                  <span class="ml-2 hidden sm:inline font-mono text-[11px] text-slate-500 dark:text-slate-400">craftstack.studio/preview</span>
+                </div>
+
+                <!-- Showcase Tabs -->
+                <div class="flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5 text-[11px] font-medium">
+                  <button type="button" data-hero-tab="ui" class="hero-tab-btn rounded-md px-2.5 py-1 transition-all bg-indigo-500 text-white">UI Preview</button>
+                  <button type="button" data-hero-tab="code" class="hero-tab-btn rounded-md px-2.5 py-1 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Architecture</button>
+                  <button type="button" data-hero-tab="perf" class="hero-tab-btn rounded-md px-2.5 py-1 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Performance</button>
+                </div>
+
+                <!-- Viewport Toggle -->
+                <div class="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5">
+                  <button type="button" data-viewport="desktop" title="Desktop preview" class="viewport-btn rounded p-1 bg-slate-200/80 dark:bg-slate-800 text-indigo-500">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+                  </button>
+                  <button type="button" data-viewport="mobile" title="Mobile preview" class="viewport-btn rounded p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Browser Body -->
+              <div class="flex justify-center bg-slate-50 dark:bg-[#070B14]/70 p-4 sm:p-5 min-h-[340px]">
+                <div id="hero-preview-shell" class="preview-shell w-full max-w-full">
+                  <!-- TAB 1: UI PREVIEW -->
+                  <div id="hero-panel-ui" class="hero-panel space-y-4">
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-3.5">
+                      <div>
+                        <p class="font-mono text-[10px] uppercase tracking-wider text-teal-500">Live Platform Workspace</p>
+                        <p class="font-display text-sm font-bold text-slate-900 dark:text-white">Conversion Overview · Q4</p>
+                      </div>
+                      <span class="rounded-full bg-emerald-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">+28.4%</span>
+                    </div>
+
+                    <div id="hero-ui-grid" class="grid grid-cols-3 gap-3">
+                      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-3">
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">LCP Speed</p>
+                        <p class="mt-1 font-mono text-lg font-bold text-slate-900 dark:text-white">0.8s</p>
+                      </div>
+                      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-3">
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Enquiries</p>
+                        <p class="mt-1 font-mono text-lg font-bold text-slate-900 dark:text-white">142</p>
+                      </div>
+                      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-3">
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Uptime</p>
+                        <p class="mt-1 font-mono text-lg font-bold text-teal-500">99.9%</p>
+                      </div>
+                    </div>
+
+                    <!-- Mini SVG Chart Card -->
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4">
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Organic Growth &amp; Leads</span>
+                        <span class="font-mono text-[10px] text-slate-400">Last 12 weeks</span>
+                      </div>
+                      <svg viewBox="0 0 360 90" class="w-full h-24 overflow-visible" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="heroAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#6366F1" stop-opacity="0.35"/>
+                            <stop offset="100%" stop-color="#14B8A6" stop-opacity="0.02"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M0 72 C45 68, 70 50, 115 54 C160 58, 190 32, 235 34 C280 36, 310 14, 360 10 L360 90 L0 90 Z" fill="url(#heroAreaGrad)"/>
+                        <path d="M0 72 C45 68, 70 50, 115 54 C160 58, 190 32, 235 34 C280 36, 310 14, 360 10" fill="none" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="235" cy="34" r="4" fill="#14B8A6"/>
+                        <circle cx="360" cy="10" r="4" fill="#6366F1"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- TAB 2: ARCHITECTURE CODE -->
+                  <div id="hero-panel-code" class="hero-panel hidden">
+                    <div class="rounded-xl border border-slate-800 bg-[#0B1120] p-4 font-mono text-[11.5px] leading-relaxed text-slate-300 overflow-x-auto">
+                      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3 text-[10px] text-slate-400">
+                        <span>app/api/enquiry/route.ts</span>
+                        <span class="text-teal-400">Next.js · Zod · Spring Boot</span>
+                      </div>
+<pre><code><span class="text-indigo-400">import</span> { z } <span class="text-indigo-400">from</span> <span class="text-teal-300">'zod'</span>;
+
+<span class="text-indigo-400">const</span> enquirySchema = z.object({
+  fullName: z.string().min(<span class="text-amber-300">2</span>),
+  email: z.string().email(),
+  currency: z.enum([<span class="text-teal-300">'INR'</span>, <span class="text-teal-300">'USD'</span>]),
+  service: z.string(),
+});
+
+<span class="text-indigo-400">export async function</span> <span class="text-sky-300">POST</span>(req: Request) {
+  <span class="text-indigo-400">const</span> payload = enquirySchema.parse(<span class="text-indigo-400">await</span> req.json());
+  <span class="text-slate-500">// Forward validated lead to Spring Boot API</span>
+  <span class="text-indigo-400">return</span> Response.json({
+    ok: <span class="text-teal-300">true</span>,
+    ref: <span class="text-teal-300">`CS-${Date.now().toString(36)}`</span>,
+    received: payload.service,
+  });
+}</code></pre>
+                    </div>
+                  </div>
+
+                  <!-- TAB 3: PERFORMANCE LIGHTHOUSE RINGS -->
+                  <div id="hero-panel-perf" class="hero-panel hidden">
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5">
+                      <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-semibold text-slate-900 dark:text-white">Target Lighthouse Audit</span>
+                        <span class="rounded-full bg-teal-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-teal-600 dark:text-teal-300">Core Web Vitals</span>
+                      </div>
+                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                          <svg class="h-16 w-16 -rotate-90" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-width="2.5" class="text-slate-200 dark:text-slate-800"/>
+                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#14B8A6" stroke-width="2.5" stroke-dasharray="97 100" stroke-linecap="round"/>
+                          </svg>
+                          <span class="-mt-12 mb-6 font-mono text-sm font-bold text-slate-900 dark:text-white">99</span>
+                          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Performance</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                          <svg class="h-16 w-16 -rotate-90" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-width="2.5" class="text-slate-200 dark:text-slate-800"/>
+                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#14B8A6" stroke-width="2.5" stroke-dasharray="100 100" stroke-linecap="round"/>
+                          </svg>
+                          <span class="-mt-12 mb-6 font-mono text-sm font-bold text-slate-900 dark:text-white">100</span>
+                          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Accessibility</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                          <svg class="h-16 w-16 -rotate-90" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-width="2.5" class="text-slate-200 dark:text-slate-800"/>
+                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#6366F1" stroke-width="2.5" stroke-dasharray="100 100" stroke-linecap="round"/>
+                          </svg>
+                          <span class="-mt-12 mb-6 font-mono text-sm font-bold text-slate-900 dark:text-white">100</span>
+                          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">SEO</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                          <svg class="h-16 w-16 -rotate-90" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-width="2.5" class="text-slate-200 dark:text-slate-800"/>
+                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#6366F1" stroke-width="2.5" stroke-dasharray="100 100" stroke-linecap="round"/>
+                          </svg>
+                          <span class="-mt-12 mb-6 font-mono text-sm font-bold text-slate-900 dark:text-white">100</span>
+                          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Best Practices</span>
+                        </div>
+                      </div>
+                      <p class="mt-5 text-center font-mono text-[11px] text-slate-500 dark:text-slate-400">Semantic HTML · Zero Layout Shift · Edge-Ready Assets</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SERVICES SECTION ================= -->
+    <section id="services" class="py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl reveal">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">What We Build</p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Engineering Services Tailored to Your Growth</h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-400">From high-converting marketing sites to full-stack platforms, every build is crafted for clarity, speed, and long-term maintainability.</p>
+        </div>
+
+        <div id="services-grid" class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Populated by JS from SITE_CONFIG.services -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SELECTED WORK / PORTFOLIO ================= -->
+    <section id="work" class="border-y border-slate-200/80 dark:border-slate-800/70 bg-slate-100/50 dark:bg-[#0B1120]/60 py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between reveal">
+          <div class="max-w-2xl">
+            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-teal-600 dark:text-teal-400">Selected Work</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Featured Case Studies &amp; Concepts</h2>
+            <p class="mt-3 text-slate-600 dark:text-slate-400">Interactive UI mockups built purely with clean HTML, CSS, and SVG. Click any project to inspect the full architecture and highlights.</p>
+          </div>
+
+          <!-- Filter Pills -->
+          <div id="portfolio-filters" class="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div id="portfolio-grid" class="mt-10 grid gap-7 md:grid-cols-2">
+          <!-- Populated by JS from SITE_CONFIG.projects -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INTERACTIVE PROCESS ================= -->
+    <section id="process" class="py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl reveal">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">How We Work</p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">A Clear, Transparent 5-Step Process</h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-400">Select any step below to see the exact goals, deliverables, and timeline you can expect.</p>
+        </div>
+
+        <div class="mt-10 reveal">
+          <!-- Step Selector Row -->
+          <div id="process-steps-nav" class="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3" role="tablist" aria-label="Development process steps">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Active Step Detail Panel -->
+          <div id="process-detail-panel" class="mt-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-sm">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TECH STACK ================= -->
+    <section id="tech" class="border-y border-slate-200/80 dark:border-slate-800/70 bg-slate-100/50 dark:bg-[#0B1120]/60 py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl reveal">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-teal-600 dark:text-teal-400">Modern Stack</p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Tech Stack &amp; Engineering Standards</h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-400">Proven, production-ready tools chosen for performance, type safety, accessibility, and easy handoff.</p>
+        </div>
+
+        <div id="tech-grid" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PRICING & ESTIMATOR ================= -->
+    <section id="pricing" class="py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between reveal">
+          <div class="max-w-2xl">
+            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">Transparent Pricing</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Flexible Packages for Every Stage</h2>
+            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Indicative starting estimates — final quote depends on scope.</p>
+          </div>
+          <div class="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 font-mono text-xs">
+            <button type="button" data-currency-btn="INR" class="currency-btn rounded-lg px-3 py-1.5 font-semibold">INR ₹</button>
+            <button type="button" data-currency-btn="USD" class="currency-btn rounded-lg px-3 py-1.5 font-semibold">USD $</button>
+          </div>
+        </div>
+
+        <div id="pricing-grid" class="mt-10 grid gap-6 lg:grid-cols-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Interactive Scope & Cost Estimator -->
+        <div id="estimator" class="mt-16 rounded-3xl border border-indigo-500/25 bg-white dark:bg-[#0F172A] p-6 sm:p-8 lg:p-10 shadow-xl reveal">
+          <div class="grid gap-8 lg:grid-cols-12">
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <p class="font-mono text-xs font-semibold uppercase tracking-widest text-teal-600 dark:text-teal-400">Interactive Estimator</p>
+                <h3 class="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-white">Estimate Your Project Scope</h3>
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Adjust the options below for an instant ballpark range and delivery timeline.</p>
+              </div>
+
+              <!-- Project Type -->
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">1. Project Type</label>
+                <div id="est-type-group" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <button type="button" data-est-type="marketing" class="est-type-btn rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all">Marketing Site</button>
+                  <button type="button" data-est-type="directory" class="est-type-btn rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all">Directory / Portal</button>
+                  <button type="button" data-est-type="ecommerce" class="est-type-btn rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all">E-Commerce</button>
+                  <button type="button" data-est-type="webapp" class="est-type-btn rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all">Custom Web App</button>
+                </div>
+              </div>
+
+              <!-- Number of Pages Slider -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="est-pages" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Number of Pages</label>
+                  <span id="est-pages-label" class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400">5 Pages</span>
+                </div>
+                <input id="est-pages" type="range" min="1" max="25" value="5" class="w-full" />
+                <div class="flex justify-between font-mono text-[10px] text-slate-400 mt-1">
+                  <span>1 page</span>
+                  <span>12 pages</span>
+                  <span>25+ pages</span>
+                </div>
+              </div>
+
+              <!-- Add-ons -->
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">3. Features &amp; Add-ons</label>
+                <div id="est-addons" class="flex flex-wrap gap-2">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Output Card -->
+            <div class="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#070B14] p-6">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Estimated Investment</span>
+                  <span id="est-currency-pill" class="rounded-md bg-indigo-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">INR ₹</span>
+                </div>
+                <p id="est-price-output" class="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">₹30,000 – ₹42,000</p>
+
+                <div class="flex items-center justify-between border-y border-slate-200 dark:border-slate-800 py-3.5">
+                  <span class="text-sm text-slate-600 dark:text-slate-400">Estimated Delivery</span>
+                  <span id="est-timeline-output" class="font-mono text-sm font-semibold text-teal-600 dark:text-teal-400">2 – 4 Weeks</span>
+                </div>
+
+                <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">Includes responsive mobile/tablet/desktop layouts, SEO essentials, accessibility best practices, and clean source code handoff.</p>
+              </div>
+
+              <button id="use-estimate-btn" type="button" class="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-teal-500 px-5 py-3 text-sm font-semibold text-white shadow-glow hover:opacity-95 active:scale-[0.98] transition-all">
+                Use This Estimate in My Quote
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ SECTION ================= -->
+    <section id="faq" class="border-y border-slate-200/80 dark:border-slate-800/70 bg-slate-100/50 dark:bg-[#0B1120]/60 py-20 sm:py-24">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center reveal">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-teal-600 dark:text-teal-400">FAQ</p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Common Questions</h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-400">Clear answers about ownership, timelines, revisions, and collaboration.</p>
+        </div>
+
+        <div id="faq-list" class="mt-10 space-y-3 reveal">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT / START A PROJECT ================= -->
+    <section id="contact" class="py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-12">
+          <!-- Left Info Column -->
+          <div class="lg:col-span-5 space-y-6 reveal">
+            <div>
+              <p class="font-mono text-xs font-semibold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">Start a Project</p>
+              <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Let’s Build Something Fast &amp; Memorable</h2>
+              <p class="mt-3 text-slate-600 dark:text-slate-400">Share your idea, goals, or existing website link. I’ll reply within 24 hours with a clear plan, timeline, and estimate.</p>
+            </div>
+
+            <div class="space-y-3">
+              <!-- Email Card with Copy -->
+              <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-500">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Email</p>
+                    <p id="contact-email" class="truncate text-sm font-semibold text-slate-900 dark:text-white">hello@craftstackstudio.example</p>
+                  </div>
+                </div>
+                <button id="copy-email-btn" type="button" class="shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-500 transition-colors">Copy</button>
+              </div>
+
+              <!-- Location -->
+              <div class="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-4">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-teal-500">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Location &amp; Reach</p>
+                  <p id="contact-location" class="text-sm font-semibold text-slate-900 dark:text-white">Kanpur, India · Serving Worldwide</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- What happens next -->
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1120] p-5">
+              <p class="font-display text-sm font-bold text-slate-900 dark:text-white mb-3">What happens after you submit?</p>
+              <ol class="space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-indigo-500">01</span> You receive a tailored scope outline &amp; rough budget within 1 business day.</li>
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-indigo-500">02</span> We hop on a quick 20-minute call or async chat to align on features.</li>
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-indigo-500">03</span> Design &amp; development kick off with clear weekly milestones.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Right Form Column -->
+          <div class="lg:col-span-7 reveal">
+            <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-xl">
+              <form id="quote-form" novalidate class="space-y-5">
+                <div class="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label for="fullName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Full Name *</label>
+                    <input id="fullName" name="fullName" type="text" required placeholder="Aarav Verma" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#070B14] px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                    <p data-error="fullName" class="mt-1 hidden text-xs text-rose-500"></p>
+                  </div>
+                  <div>
+                    <label for="email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email Address *</label>
+                    <input id="email" name="email" type="email" required placeholder="you@company.com" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#070B14] px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                    <p data-error="email" class="mt-1 hidden text-xs text-rose-500"></p>
+                  </div>
+                </div>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label for="company" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Company / Business Name</label>
+                    <input id="company" name="company" type="text" placeholder="Optional" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#070B14] px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                  </div>
+                  <div>
+                    <label for="service" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Service Needed *</label>
+                    <select id="service" name="service" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#070B14] px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                      <option value="">Select a service...</option>
+                    </select>
+                    <p data-error="service" class="mt-1 hidden text-xs text-rose-500"></p>
+                  </div>
+                </div>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label for="budget" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Estimated Budget</label>
+                    <select id="budget" name="budget" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#070B14] px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                      <!-- Synced with currency -->
+                    </select>
+                  </div>
+                  <div>
+                    <label for="timeline" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Project Timeline</label>
+                    <select id="timeline" name="timeline" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#070B14] px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                      <option value="Flexible / Exploring">Flexible / Exploring</option>
+                      <option value="ASAP (2–3 Weeks)">ASAP (2–3 Weeks)</option>
+                      <option value="1–2 Months">1–2 Months</option>
+                      <option value="2–3+ Months">2–3+ Months</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="details" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Project Details *</label>
+                  <textarea id="details" name="details" rows="4" required placeholder="Tell us about your website goals, pages, or features..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#070B14] px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></textarea>
+                  <p data-error="details" class="mt-1 hidden text-xs text-rose-500"></p>
+                </div>
+
+                <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-teal-500 px-6 py-3.5 text-sm font-semibold text-white shadow-glow hover:opacity-95 active:scale-[0.98] transition-all">
+                  Send Project Inquiry
+                </button>
+              </form>
+
+              <!-- Confirmation Card -->
+              <div id="form-confirmation" class="hidden space-y-5">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-500/15 text-teal-500">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                  </span>
+                  <div>
+                    <h3 class="font-display text-xl font-bold text-slate-900 dark:text-white">Inquiry Ready!</h3>
+                    <p id="confirm-ref" class="font-mono text-xs text-teal-600 dark:text-teal-400">Ref: #CS-0000</p>
+                  </div>
+                </div>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Your project brief is summarized below. Copy it to your clipboard or launch your email client to send it straight to us.</p>
+                <pre id="confirm-summary" class="max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#070B14] p-4 font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap"></pre>
+                <div class="flex flex-wrap gap-3">
+                  <button id="copy-brief-btn" type="button" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-white hover:border-indigo-500 transition-colors">Copy Brief to Clipboard</button>
+                  <a id="mailto-brief-link" href="#" class="flex-1 rounded-xl bg-gradient-to-r from-indigo-500 to-teal-500 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-95 transition-all">Open in Email Client</a>
+                </div>
+                <button id="reset-form-btn" type="button" class="w-full text-center text-xs font-medium text-slate-500 hover:text-indigo-500 transition-colors">Submit Another Inquiry</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070B14]">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-teal-400">
+              <svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+            </span>
+            <span class="font-display text-base font-bold text-slate-900 dark:text-white">CraftStack Studio</span>
+          </div>
+          <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">Modern websites and full-stack web applications crafted for speed, accessibility, and measurable business growth.</p>
+        </div>
+
+        <div>
+          <h4 class="font-display text-sm font-bold text-slate-900 dark:text-white mb-3">Navigation</h4>
+          <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+            <li><a href="#services" class="hover:text-indigo-500 transition-colors">Services</a></li>
+            <li><a href="#work" class="hover:text-indigo-500 transition-colors">Selected Work</a></li>
+            <li><a href="#process" class="hover:text-indigo-500 transition-colors">Process</a></li>
+            <li><a href="#pricing" class="hover:text-indigo-500 transition-colors">Pricing &amp; Estimator</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display text-sm font-bold text-slate-900 dark:text-white mb-3">Services</h4>
+          <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+            <li><a href="#services" class="hover:text-indigo-500 transition-colors">Custom Business Websites</a></li>
+            <li><a href="#services" class="hover:text-indigo-500 transition-colors">Full-Stack Web Apps</a></li>
+            <li><a href="#services" class="hover:text-indigo-500 transition-colors">Directories &amp; Portals</a></li>
+            <li><a href="#services" class="hover:text-indigo-500 transition-colors">E-Commerce &amp; Booking</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="font-display text-sm font-bold text-slate-900 dark:text-white">Availability</h4>
+          <div class="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-[11px] font-semibold text-teal-700 dark:text-teal-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-teal-400"></span>
+            Booking Q1 2027
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Kanpur, India · Serving Worldwide</p>
+          <a href="#top" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            Back to Top
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-10 border-t border-slate-200 dark:border-slate-800 pt-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        © 2026 CraftStack Studio. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= REUSABLE MODAL (SERVICES & CASE STUDIES) ================= -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-2xl">
+      <button id="modal-close-btn" type="button" aria-label="Close modal" class="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- ================= APPLICATION JAVASCRIPT ================= -->
+  <script>
+    /**
+     * =========================================================================
+     * CENTRALIZED EDITABLE CONFIGURATION
+     * Edit brand info, pricing, services, projects, and FAQs in one place.
+     * =========================================================================
+     */
+    const SITE_CONFIG = {
+      brandName: "CraftStack Studio",
+      tagline: "Websites & Web Apps Built for Speed, Scale, and Conversion.",
+      email: "hello@craftstackstudio.example",
+      phone: "+91 98765 43210",
+      location: "Kanpur, India · Serving Worldwide",
+      availabilityText: "Booking Q1 2027 Projects",
+      defaultCurrency: "INR",
+
+      services: [
+        {
+          id: "business-websites",
+          title: "Custom Business Websites",
+          icon: "layout",
+          shortDesc: "High-converting responsive websites tailored to your brand, designed to load fast and turn visitors into leads.",
+          deliverables: ["Custom UI/UX design", "Mobile-first responsive build", "Lead capture & SEO setup"],
+          timeline: "2 – 4 Weeks",
+          scopeDetails: "Ideal for startups, clinics, agencies, and growing businesses needing a sharp digital presence without bloated templates. Includes semantic HTML, Core Web Vitals tuning, contact flows, and deployment.",
+        },
+        {
+          id: "fullstack-apps",
+          title: "Full-Stack Web Applications",
+          icon: "code",
+          shortDesc: "Interactive React/Next.js frontends connected to secure Java Spring Boot REST APIs and PostgreSQL databases.",
+          deliverables: ["Next.js / React + TypeScript", "Spring Boot & PostgreSQL API", "Auth & role-based dashboards"],
+          timeline: "6 – 12 Weeks",
+          scopeDetails: "Built for custom workflows, SaaS products, and internal operational tools. Engineered with strict TypeScript schemas, Zod validation, and clean relational database modeling.",
+        },
+        {
+          id: "directories-portals",
+          title: "Multi-Page Directories & Portals",
+          icon: "globe",
+          shortDesc: "Searchable multi-page platforms for hospitals, services, listings, or global care coordination.",
+          deliverables: ["Search & multi-filter UX", "Multi-step validated forms", "Multi-language & currency ready"],
+          timeline: "4 – 8 Weeks",
+          scopeDetails: "Designed for information-rich platforms like Nirmaya Global. Features clean App Router architecture, fast client/server filtering, dynamic detail pages, and scalable CMS/API readiness.",
+        },
+        {
+          id: "ecommerce-booking",
+          title: "E-Commerce & Booking Systems",
+          icon: "cart",
+          shortDesc: "Fast storefronts, product grids, slide-out carts, and seamless appointment scheduling experiences.",
+          deliverables: ["Product & swatch UI", "Cart & checkout flows", "Slot booking & payment ready"],
+          timeline: "4 – 7 Weeks",
+          scopeDetails: "Direct-to-consumer stores and service booking platforms engineered for frictionless mobile checkout, clear pricing displays, and high conversion rates.",
+        },
+        {
+          id: "ui-redesign",
+          title: "UI/UX Redesign & Modernization",
+          icon: "sparkles",
+          shortDesc: "Transform dated websites into crisp, modern, accessible interfaces with smooth micro-interactions.",
+          deliverables: ["Design system & tokens", "Dark/light mode support", "Framer Motion polish"],
+          timeline: "2 – 5 Weeks",
+          scopeDetails: "We audit your existing site’s usability, visual hierarchy, and mobile experience, then rebuild it with modern Tailwind CSS styling and accessible component patterns.",
+        },
+        {
+          id: "performance-seo",
+          title: "Performance, SEO & Maintenance",
+          icon: "gauge",
+          shortDesc: "Keep your site fast, discoverable, and reliable with Core Web Vitals optimization and ongoing care.",
+          deliverables: ["Lighthouse & CWV audit", "Technical SEO & schema", "Ongoing updates & support"],
+          timeline: "1 – 2 Weeks / Retainer",
+          scopeDetails: "Comprehensive speed tuning, semantic metadata, WCAG accessibility fixes, and reliable ongoing developer support whenever you need new sections or features.",
+        },
+      ],
+
+      projects: [
+        {
+          id: "nirmaya-global",
+          title: "Nirmaya Global – India Care Coordination",
+          category: "Platforms & Portals",
+          featured: true,
+          badge: "Featured Case Study",
+          summary: "International medical tourism platform connecting global patients with accredited hospitals in India.",
+          tech: ["Next.js App Router", "TypeScript", "Tailwind CSS", "Framer Motion", "React Hook Form", "Zod", "Spring Boot Ready", "PostgreSQL"],
+          highlights: [
+            "19-page Next.js App Router frontend with clean modular architecture",
+            "5-step medical enquiry form validated with React Hook Form + Zod",
+            "Multi-language & multi-currency support for international patients",
+            "Searchable treatment, hospital, and doctor directories",
+            "Backend-ready API contracts for Java Spring Boot + PostgreSQL",
+          ],
+          architectureNote: "Engineered with strict TypeScript types and clear API boundaries so the frontend runs blazing fast today while plugging directly into a Spring Boot / PostgreSQL backend.",
+          mockupType: "nirmaya",
+        },
+        {
+          id: "ledgerpulse",
+          title: "LedgerPulse — SaaS Analytics Dashboard",
+          category: "Web Apps",
+          featured: false,
+          badge: "Concept Showcase",
+          summary: "Real-time financial operations workspace featuring SVG sparklines, filterable tables, and role-based layouts.",
+          tech: ["React", "TypeScript", "TanStack Query", "Tailwind CSS", "REST APIs"],
+          highlights: [
+            "Live KPI overview cards with clean typographic hierarchy",
+            "Interactive SVG revenue sparklines and comparison indicators",
+            "Filterable transaction & invoice workspace for finance teams",
+            "Role-based navigation and responsive mobile drawer layout",
+          ],
+          architectureNote: "Built around TanStack Query caching patterns for instant state transitions and minimal network overhead.",
+          mockupType: "ledger",
+        },
+        {
+          id: "kashi-loom",
+          title: "Kashi Loom — Artisan Storefront",
+          category: "E-Commerce",
+          featured: false,
+          badge: "Concept Showcase",
+          summary: "High-converting direct-to-consumer storefront with clean product grids, swatch selectors, and mobile checkout.",
+          tech: ["Next.js", "Tailwind CSS", "TypeScript", "Stripe / Razorpay Ready"],
+          highlights: [
+            "Editorial product grid with instant color swatch switching",
+            "Slide-out shopping bag UI designed for thumb-friendly mobile use",
+            "Fast image loading strategy and clean typographic storytelling",
+            "Checkout architecture ready for Razorpay or Stripe integration",
+          ],
+          architectureNote: "Prioritizes visual calm and speed on mobile networks so artisan products take center stage.",
+          mockupType: "kashi",
+        },
+        {
+          id: "vanguard-clinics",
+          title: "Vanguard Clinics — Multi-Location Booking",
+          category: "Business Sites",
+          featured: false,
+          badge: "Concept Showcase",
+          summary: "Responsive multi-branch healthcare marketing site featuring instant slot picking, SEO schema, and high accessibility.",
+          tech: ["Next.js", "Tailwind CSS", "Zod", "Technical SEO", "WCAG AA"],
+          highlights: [
+            "Multi-location branch selector with real-time slot availability UI",
+            "Structured local business SEO schema for higher search visibility",
+            "Accessible keyboard navigation and high-contrast typography",
+            "Lightweight build tuned for instant mobile first-paint",
+          ],
+          architectureNote: "Combines clean healthcare trust cues with frictionless appointment booking in under 3 taps.",
+          mockupType: "vanguard",
+        },
+      ],
+
+      processSteps: [
+        {
+          step: "01",
+          title: "Discovery",
+          goal: "Align on business goals, target audience, sitemap, and technical requirements before writing a single line of code.",
+          duration: "2 – 4 Days",
+          deliverables: ["Project brief & scope doc", "Sitemap / page architecture", "Tech stack & timeline plan"],
+        },
+        {
+          step: "02",
+          title: "UI/UX Design",
+          goal: "Craft clean, responsive layouts and visual design tokens that balance aesthetics with conversion clarity.",
+          duration: "4 – 7 Days",
+          deliverables: ["Interactive UI direction", "Mobile & desktop layouts", "Typography & color system"],
+        },
+        {
+          step: "03",
+          title: "Development",
+          goal: "Build modular, type-safe frontend components and backend APIs with clean code and smooth animations.",
+          duration: "2 – 6 Weeks",
+          deliverables: ["Next.js / React frontend", "Forms, filters & APIs", "Git repository & staging link"],
+        },
+        {
+          step: "04",
+          title: "QA & SEO",
+          goal: "Test across viewports, validate forms, optimize Core Web Vitals, and verify accessibility & SEO metadata.",
+          duration: "3 – 5 Days",
+          deliverables: ["Cross-device QA check", "Lighthouse & CWV pass", "Meta tags & schema markup"],
+        },
+        {
+          step: "05",
+          title: "Launch & Support",
+          goal: "Deploy smoothly to production, hand over full source code ownership, and remain available for future updates.",
+          duration: "Ongoing",
+          deliverables: ["Production deployment", "Clean code handoff", "Post-launch support window"],
+        },
+      ],
+
+      techStack: [
+        {
+          category: "Frontend & Motion",
+          desc: "Fast, accessible, modern user interfaces.",
+          items: ["Next.js (App Router)", "React", "TypeScript", "Tailwind CSS", "Framer Motion"],
+        },
+        {
+          category: "Forms, Validation & State",
+          desc: "Reliable user input and smooth async data.",
+          items: ["React Hook Form", "Zod", "TanStack Query"],
+        },
+        {
+          category: "Backend & Database",
+          desc: "Scalable APIs and relational storage.",
+          items: ["Java Spring Boot", "PostgreSQL", "RESTful APIs"],
+        },
+        {
+          category: "Quality & Experience",
+          desc: "Built to rank, convert, and scale globally.",
+          items: ["Responsive Layouts", "WCAG Accessibility", "Technical SEO", "Multi-language & Multi-currency i18n"],
+        },
+      ],
+
+      pricingPlans: [
+        {
+          id: "starter",
+          name: "Starter Business Site",
+          popular: false,
+          inr: "₹25,000",
+          usd: "$499",
+          suffix: "starting",
+          desc: "Perfect for small businesses, consultants, and local brands launching a crisp online presence.",
+          features: [
+            "1–5 responsive pages",
+            "Custom modern UI design",
+            "Validated contact form",
+            "Basic technical SEO setup",
+            "Deployment & launch support",
+          ],
+        },
+        {
+          id: "growth",
+          name: "Growth Web Platform",
+          popular: true,
+          inr: "₹65,000",
+          usd: "$1,250",
+          suffix: "starting",
+          desc: "Ideal for growing businesses needing directories, multi-step lead flows, and rich interactivity.",
+          features: [
+            "6–15+ responsive pages",
+            "Searchable directories & filters",
+            "Multi-step Zod validated forms",
+            "Framer Motion micro-interactions",
+            "Multi-currency / language ready",
+            "Analytics integration",
+          ],
+        },
+        {
+          id: "fullstack",
+          name: "Custom Full-Stack App",
+          popular: false,
+          inr: "₹1,40,000+",
+          usd: "$2,600+",
+          suffix: "starting",
+          desc: "End-to-end engineering for SaaS dashboards, portals, and custom API-driven platforms.",
+          features: [
+            "Next.js / React frontend",
+            "Java Spring Boot & PostgreSQL",
+            "Authentication & dashboards",
+            "Payment & third-party APIs",
+            "Priority support & handoff",
+          ],
+        },
+      ],
+
+      faqs: [
+        {
+          q: "Do I own the source code and domain after launch?",
+          a: "Yes, 100%. Once the project is completed and settled, you receive full ownership of the Git repository, source code, domain, and hosting configuration with zero vendor lock-in.",
+        },
+        {
+          q: "How long does a typical website take to build?",
+          a: "A Starter Business Site usually takes 2–3 weeks. Multi-page directories and platforms take 4–7 weeks, while full-stack web applications take 6–12 weeks depending on scope.",
+        },
+        {
+          q: "How many revision rounds are included?",
+          a: "Every project includes two structured revision rounds during UI/UX review and one final polish round during staging QA, ensuring everything feels right before launch.",
+        },
+        {
+          q: "How do payment milestones work?",
+          a: "Most projects follow a simple 40 / 30 / 30 schedule: 40% to kick off discovery & design, 30% on staging preview, and 30% right before production launch.",
+        },
+        {
+          q: "Can you integrate a Java Spring Boot / PostgreSQL backend later?",
+          a: "Yes. Even when we start with a frontend-first build, we structure data models and API contracts cleanly with TypeScript and Zod so connecting a Spring Boot + PostgreSQL backend is seamless.",
+        },
+        {
+          q: "Do you work with clients outside Kanpur and India?",
+          a: "Absolutely. We collaborate remotely with founders, clinics, and teams across India, the US, UK, Middle East, and Europe using async updates, staging previews, and scheduled calls.",
+        },
+      ],
+    };
+
+    // Estimator configuration
+    const ESTIMATOR_CONFIG = {
+      types: {
+        marketing: { label: "Marketing Site", baseINR: 20000, baseUSD: 400, perPageINR: 2500, perPageUSD: 50, baseWeeks: 2 },
+        directory: { label: "Directory / Portal", baseINR: 45000, baseUSD: 900, perPageINR: 3200, perPageUSD: 65, baseWeeks: 4 },
+        ecommerce: { label: "E-Commerce", baseINR: 55000, baseUSD: 1100, perPageINR: 3000, perPageUSD: 60, baseWeeks: 4 },
+        webapp: { label: "Custom Web App", baseINR: 95000, baseUSD: 1850, perPageINR: 4000, perPageUSD: 85, baseWeeks: 6 },
+      },
+      addons: [
+        { id: "i18n", label: "Multi-Language / Currency", inr: 12000, usd: 250, weeks: 1 },
+        { id: "multistep", label: "Multi-Step Enquiry Form", inr: 8000, usd: 160, weeks: 0.5 },
+        { id: "payments", label: "Payment Gateway", inr: 14000, usd: 280, weeks: 1 },
+        { id: "backend", label: "Backend API + Database", inr: 45000, usd: 900, weeks: 2.5 },
+        { id: "charts", label: "Interactive Charts / 3D Globe", inr: 15000, usd: 300, weeks: 1 },
+        { id: "maintenance", label: "Ongoing Maintenance", inr: 8000, usd: 150, weeks: 0 },
+      ],
+    };
+
+    // Application State
+    const state = {
+      currency: SITE_CONFIG.defaultCurrency,
+      activeFilter: "All",
+      activeStep: 0,
+      estType: "marketing",
+      estPages: 5,
+      estAddons: new Set(),
+      lastEstimateSummary: "",
+    };
+
+    // Helper: Currency formatting
+    function formatMoney(amount, currency) {
+      if (currency === "INR") {
+        return "₹" + Math.round(amount / 1000 * 1000).toLocaleString("en-IN");
+      }
+      return "$" + Math.round(amount).toLocaleString("en-US");
+    }
+
+    // Helper: Toast notification
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast-enter rounded-xl border border-teal-500/30 bg-slate-900 text-white px-4 py-2.5 text-xs font-medium shadow-xl flex items-center gap-2";
+      toast.innerHTML = `<span class="h-2 w-2 rounded-full bg-teal-400"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // Helper: Copy text using execCommand fallback (iframe safe)
+    function copyText(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("Could not copy automatically.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Helper: Icon SVG map for services
+    function getServiceIcon(name) {
+      const icons = {
+        layout: `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
+        code: `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+        globe: `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+        cart: `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>`,
+        sparkles: `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>`,
+        gauge: `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>`,
+      };
+      return icons[name] || icons.layout;
+    }
+
+    // Custom inline SVG/CSS mockups for portfolio cards
+    function renderProjectMockup(type) {
+      if (type === "nirmaya") {
+        return `
+          <div class="relative h-52 sm:h-56 w-full overflow-hidden bg-gradient-to-br from-[#071426] via-[#0B223D] to-[#0B3B46] p-4 flex items-center justify-between">
+            <div class="z-10 max-w-[56%] space-y-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-teal-400/15 border border-teal-400/30 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-teal-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-teal-300"></span> Global Care Portal
+              </span>
+              <p class="font-display text-base sm:text-lg font-bold leading-tight text-white">India Care Coordination</p>
+              <p class="text-[11px] text-slate-300 leading-snug">19-page Next.js App Router · 5-step Zod enquiry · Multi-currency</p>
+              <div class="flex gap-1.5 pt-1">
+                <span class="rounded-md bg-white/10 px-2 py-0.5 font-mono text-[9px] text-teal-200">Hospitals</span>
+                <span class="rounded-md bg-white/10 px-2 py-0.5 font-mono text-[9px] text-sky-200">Doctors</span>
+                <span class="rounded-md bg-white/10 px-2 py-0.5 font-mono text-[9px] text-indigo-200">EN / AR</span>
+              </div>
+            </div>
+            <!-- Stylized rotating SVG Globe with arrival arcs -->
+            <svg viewBox="0 0 180 180" class="h-40 w-40 sm:h-48 sm:w-48 shrink-0 -mr-4 opacity-95" aria-hidden="true">
+              <defs>
+                <radialGradient id="globeGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#071426" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="90" cy="90" r="82" fill="url(#globeGlow)"/>
+              <g class="globe-orbit">
+                <circle cx="90" cy="90" r="56" fill="#0B1E36" stroke="#14B8A6" stroke-width="1.2" stroke-opacity="0.6"/>
+                <ellipse cx="90" cy="90" rx="28" ry="56" fill="none" stroke="#38BDF8" stroke-width="0.9" stroke-opacity="0.45"/>
+                <ellipse cx="90" cy="90" rx="56" ry="22" fill="none" stroke="#38BDF8" stroke-width="0.9" stroke-opacity="0.45"/>
+                <line x1="34" y1="90" x2="146" y2="90" stroke="#14B8A6" stroke-width="0.8" stroke-opacity="0.5"/>
+              </g>
+              <!-- Arrival Arcs -->
+              <path d="M40 60 Q90 12 128 84" fill="none" stroke="#2DD4BF" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <path d="M48 128 Q95 96 128 84" fill="none" stroke="#818CF8" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <circle cx="40" cy="60" r="3.5" fill="#38BDF8"/>
+              <circle cx="48" cy="128" r="3.5" fill="#818CF8"/>
+              <circle cx="128" cy="84" r="5" fill="#14B8A6"/>
+              <circle cx="128" cy="84" r="9" fill="none" stroke="#14B8A6" stroke-opacity="0.5"/>
+            </svg>
+          </div>
+        `;
+      }
+      if (type === "ledger") {
+        return `
+          <div class="h-52 sm:h-56 w-full bg-gradient-to-br from-[#0F172A] to-[#1E1B4B] p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-indigo-300">LEDGERPULSE // ANALYTICS</span>
+              <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] text-emerald-300">Live</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="rounded-lg bg-white/5 border border-white/10 p-2.5">
+                <p class="text-[9px] text-slate-400">MRR</p>
+                <p class="font-mono text-xs font-bold text-white">$48.2k</p>
+              </div>
+              <div class="rounded-lg bg-white/5 border border-white/10 p-2.5">
+                <p class="text-[9px] text-slate-400">Invoices</p>
+                <p class="font-mono text-xs font-bold text-white">318</p>
+              </div>
+              <div class="rounded-lg bg-white/5 border border-white/10 p-2.5">
+                <p class="text-[9px] text-slate-400">Margin</p>
+                <p class="font-mono text-xs font-bold text-teal-300">64%</p>
+              </div>
+            </div>
+            <svg viewBox="0 0 300 70" class="w-full h-20" aria-hidden="true">
+              <path d="M0 55 L40 48 L80 52 L120 30 L160 36 L200 18 L240 24 L300 8" fill="none" stroke="#818CF8" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M0 62 L50 58 L100 44 L150 48 L200 32 L250 38 L300 22" fill="none" stroke="#2DD4BF" stroke-width="1.8" stroke-dasharray="4 3"/>
+            </svg>
+          </div>
+        `;
+      }
+      if (type === "kashi") {
+        return `
+          <div class="h-52 sm:h-56 w-full bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#1E293B] p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-sm font-bold tracking-wide text-amber-200">KASHI LOOM</span>
+              <span class="rounded-md bg-white/10 px-2 py-0.5 font-mono text-[10px] text-slate-200">Bag (2)</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-xl bg-amber-900/40 border border-amber-200/20 p-2.5 flex flex-col justify-end h-28">
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-400 mb-1.5"></span>
+                <p class="text-[10px] font-semibold text-white">Silk Stole</p>
+                <p class="font-mono text-[9px] text-amber-200">₹3,400</p>
+              </div>
+              <div class="rounded-xl bg-teal-900/40 border border-teal-200/20 p-2.5 flex flex-col justify-end h-28">
+                <span class="h-2.5 w-2.5 rounded-full bg-teal-400 mb-1.5"></span>
+                <p class="text-[10px] font-semibold text-white">Linen Kurta</p>
+                <p class="font-mono text-[9px] text-teal-200">₹4,200</p>
+              </div>
+              <div class="rounded-xl bg-rose-900/40 border border-rose-200/20 p-2.5 flex flex-col justify-end h-28">
+                <span class="h-2.5 w-2.5 rounded-full bg-rose-400 mb-1.5"></span>
+                <p class="text-[10px] font-semibold text-white">Handloom Saree</p>
+                <p class="font-mono text-[9px] text-rose-200">₹9,800</p>
+              </div>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden"><div class="h-full w-2/3 bg-amber-400 rounded-full"></div></div>
+          </div>
+        `;
+      }
+      return `
+        <div class="h-52 sm:h-56 w-full bg-gradient-to-br from-[#0F172A] via-[#112A3E] to-[#0D4F4F] p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-sm font-bold text-white">Vanguard Clinics</span>
+            <span class="rounded-full bg-teal-400/20 px-2 py-0.5 font-mono text-[10px] text-teal-300">3 Branches</span>
+          </div>
+          <div class="rounded-xl bg-white/10 border border-white/15 p-3 space-y-2.5">
+            <p class="text-[11px] font-medium text-slate-200">Select Available Slot</p>
+            <div class="grid grid-cols-3 gap-2 font-mono text-[10px]">
+              <span class="rounded-lg bg-white/10 py-1.5 text-center text-slate-200">09:30 AM</span>
+              <span class="rounded-lg bg-teal-500 py-1.5 text-center font-bold text-slate-950">11:00 AM</span>
+              <span class="rounded-lg bg-white/10 py-1.5 text-center text-slate-200">02:15 PM</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-teal-200 font-mono">
+            <span>WCAG AA · 100 SEO</span>
+            <span>Instant Confirm →</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Services Grid
+    function renderServices() {
+      const grid = document.getElementById("services-grid");
+      grid.innerHTML = SITE_CONFIG.services.map((s) => `
+        <article class="reveal group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-6 shadow-sm hover:-translate-y-1 hover:border-indigo-500/50 hover:shadow-lg transition-all duration-300">
+          <div>
+            <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white transition-colors">
+              ${getServiceIcon(s.icon)}
+            </span>
+            <h3 class="mt-4 font-display text-lg font-bold text-slate-900 dark:text-white">${s.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">${s.shortDesc}</p>
+            <ul class="mt-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+              ${s.deliverables.map((d) => `
+                <li class="flex items-center gap-2">
+                  <svg class="h-3.5 w-3.5 text-teal-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>${d}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+          <button type="button" data-service-id="${s.id}" class="open-service-btn mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-teal-500 transition-colors">
+            View Details
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </article>
+      `).join("");
+
+      // Populate Service dropdown in form
+      const select = document.getElementById("service");
+      select.innerHTML = `<option value="">Select a service...</option>` +
+        SITE_CONFIG.services.map((s) => `<option value="${s.title}">${s.title}</option>`).join("");
+    }
+
+    // Render Portfolio Filters & Cards
+    function renderPortfolioFilters() {
+      const categories = ["All", "Platforms & Portals", "Web Apps", "E-Commerce", "Business Sites"];
+      const container = document.getElementById("portfolio-filters");
+      container.innerHTML = categories.map((cat) => {
+        const active = state.activeFilter === cat;
+        return `<button type="button" data-filter="${cat}" class="filter-btn rounded-full border px-4 py-1.5 text-xs font-semibold transition-all ${
+          active
+            ? "border-indigo-500 bg-indigo-500 text-white shadow-glow"
+            : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-400"
+        }">${cat}</button>`;
+      }).join("");
+    }
+
+    function renderPortfolioGrid() {
+      const grid = document.getElementById("portfolio-grid");
+      const filtered = state.activeFilter === "All"
+        ? SITE_CONFIG.projects
+        : SITE_CONFIG.projects.filter((p) => p.category === state.activeFilter);
+
+      grid.innerHTML = filtered.map((p) => `
+        <article data-project-id="${p.id}" class="project-card reveal cursor-pointer group overflow-hidden rounded-2xl border ${p.featured ? "border-teal-500/40 md:col-span-2" : "border-slate-200 dark:border-slate-800"} bg-white dark:bg-[#0F172A] shadow-sm hover:-translate-y-1 hover:border-indigo-500/60 hover:shadow-xl transition-all duration-300">
+          ${renderProjectMockup(p.mockupType)}
+          <div class="p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${p.category}</span>
+              <span class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${p.featured ? "bg-teal-500/15 text-teal-600 dark:text-teal-300 border border-teal-500/30" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}">${p.badge}</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-500 transition-colors">${p.title}</h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">${p.summary}</p>
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              ${p.tech.slice(0, 5).map((t) => `<span class="rounded-md bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1 font-mono text-[10px] text-slate-700 dark:text-slate-300">${t}</span>`).join("")}
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      observeReveals();
+    }
+
+    // Render Process Steps
+    function renderProcess() {
+      const nav = document.getElementById("process-steps-nav");
+      nav.innerHTML = SITE_CONFIG.processSteps.map((s, idx) => {
+        const active = idx === state.activeStep;
+        return `
+          <button type="button" data-step-idx="${idx}" class="process-step-btn rounded-xl border p-3.5 text-left transition-all ${
+            active
+              ? "border-indigo-500 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 shadow-sm"
+              : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] text-slate-600 dark:text-slate-400 hover:border-indigo-500/40"
+          }">
+            <span class="font-mono text-[11px] font-bold ${active ? "text-indigo-500" : "text-slate-400"}">${s.step}</span>
+            <p class="mt-0.5 font-display text-sm font-bold text-slate-900 dark:text-white">${s.title}</p>
+          </button>
+        `;
+      }).join("");
+
+      const activeData = SITE_CONFIG.processSteps[state.activeStep];
+      document.getElementById("process-detail-panel").innerHTML = `
+        <div class="grid gap-6 md:grid-cols-12 items-start">
+          <div class="md:col-span-7 space-y-2">
+            <div class="flex items-center gap-3">
+              <span class="rounded-lg bg-indigo-500 px-2.5 py-1 font-mono text-xs font-bold text-white">STEP ${activeData.step}</span>
+              <span class="font-mono text-xs text-teal-600 dark:text-teal-400">Typical Duration: ${activeData.duration}</span>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-slate-900 dark:text-white">${activeData.title}</h3>
+            <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">${activeData.goal}</p>
+          </div>
+          <div class="md:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#070B14] p-4">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Key Deliverables</p>
+            <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-200">
+              ${activeData.deliverables.map((d) => `
+                <li class="flex items-center gap-2">
+                  <svg class="h-4 w-4 text-teal-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                  ${d}
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Tech Stack
+    function renderTechStack() {
+      const grid = document.getElementById("tech-grid");
+      grid.innerHTML = SITE_CONFIG.techStack.map((cat) => `
+        <div class="reveal rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-6">
+          <h3 class="font-display text-base font-bold text-slate-900 dark:text-white">${cat.category}</h3>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${cat.desc}</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            ${cat.items.map((item) => `<span class="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#070B14] px-2.5 py-1 font-mono text-[11px] text-slate-700 dark:text-slate-200">${item}</span>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Render Pricing Plans synced with currency
+    function renderPricing() {
+      const grid = document.getElementById("pricing-grid");
+      grid.innerHTML = SITE_CONFIG.pricingPlans.map((plan) => {
+        const price = state.currency === "INR" ? plan.inr : plan.usd;
+        return `
+          <div class="reveal flex flex-col justify-between rounded-2xl border ${plan.popular ? "border-indigo-500 shadow-glow ring-1 ring-indigo-500/40" : "border-slate-200 dark:border-slate-800"} bg-white dark:bg-[#0F172A] p-6 sm:p-7 relative">
+            ${plan.popular ? `<span class="absolute -top-3 left-6 rounded-full bg-gradient-to-r from-indigo-500 to-teal-500 px-3 py-0.5 text-[11px] font-bold text-white">Most Popular</span>` : ""}
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white">${plan.name}</h3>
+              <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400">${plan.desc}</p>
+              <div class="mt-5 flex items-baseline gap-2">
+                <span class="font-display text-3xl font-bold text-slate-900 dark:text-white">${price}</span>
+                <span class="font-mono text-xs text-slate-500 dark:text-slate-400">${plan.suffix}</span>
+              </div>
+              <ul class="mt-6 space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                ${plan.features.map((f) => `
+                  <li class="flex items-start gap-2">
+                    <svg class="h-4 w-4 text-teal-500 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span>${f}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+            <button type="button" data-plan-name="${plan.name}" class="select-plan-btn mt-7 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+              plan.popular
+                ? "bg-gradient-to-r from-indigo-500 to-teal-500 text-white hover:opacity-95"
+                : "border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white hover:border-indigo-500"
+            }">Select Plan</button>
+          </div>
+        `;
+      }).join("");
+      observeReveals();
+    }
+
+    // Sync Budget Dropdown in Contact Form
+    function renderBudgetOptions() {
+      const budget = document.getElementById("budget");
+      const currentVal = budget.value;
+      const options = state.currency === "INR"
+        ? ["₹25,000 – ₹50,000", "₹50,000 – ₹1,00,000", "₹1,00,000 – ₹2,50,000", "₹2,50,000+", "Not sure yet"]
+        : ["$499 – $1,000", "$1,000 – $2,500", "$2,500 – $5,000", "$5,000+", "Not sure yet"];
+      budget.innerHTML = options.map((o) => `<option value="${o}">${o}</option>`).join("");
+      if (options.includes(currentVal)) budget.value = currentVal;
+    }
+
+    // Interactive Estimator
+    function renderEstimatorAddons() {
+      const container = document.getElementById("est-addons");
+      container.innerHTML = ESTIMATOR_CONFIG.addons.map((addon) => {
+        const selected = state.estAddons.has(addon.id);
+        return `
+          <button type="button" data-addon-id="${addon.id}" class="est-addon-btn rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+            selected
+              ? "border-teal-500 bg-teal-500/15 text-teal-700 dark:text-teal-300"
+              : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#070B14] text-slate-600 dark:text-slate-300 hover:border-indigo-400"
+          }">${selected ? "✓ " : "+ "}${addon.label}</button>
+        `;
+      }).join("");
+    }
+
+    function updateEstimator() {
+      // Update type button active states
+      document.querySelectorAll(".est-type-btn").forEach((btn) => {
+        const active = btn.dataset.estType === state.estType;
+        btn.className = `est-type-btn rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all ${
+          active
+            ? "border-indigo-500 bg-indigo-500 text-white shadow-sm"
+            : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#070B14] text-slate-700 dark:text-slate-300 hover:border-indigo-400"
+        }`;
+      });
+
+      const cfg = ESTIMATOR_CONFIG.types[state.estType];
+      const pagesLabel = state.estPages >= 25 ? "25+ Pages" : `${state.estPages} ${state.estPages === 1 ? "Page" : "Pages"}`;
+      document.getElementById("est-pages-label").textContent = pagesLabel;
+
+      const isINR = state.currency === "INR";
+      let low = (isINR ? cfg.baseINR : cfg.baseUSD) + state.estPages * (isINR ? cfg.perPageINR : cfg.perPageUSD);
+      let weeks = cfg.baseWeeks + Math.floor(state.estPages / 6);
+
+      const selectedLabels = [];
+      ESTIMATOR_CONFIG.addons.forEach((a) => {
+        if (state.estAddons.has(a.id)) {
+          low += isINR ? a.inr : a.usd;
+          weeks += a.weeks;
+          selectedLabels.push(a.label);
+        }
+      });
+
+      const high = low * 1.32;
+      const rangeText = `${formatMoney(low, state.currency)} – ${formatMoney(high, state.currency)}`;
+      const minW = Math.max(2, Math.floor(weeks));
+      const maxW = minW + 2;
+      const timelineText = `${minW} – ${maxW} Weeks`;
+
+      document.getElementById("est-currency-pill").textContent = isINR ? "INR ₹" : "USD $";
+      document.getElementById("est-price-output").textContent = rangeText;
+      document.getElementById("est-timeline-output").textContent = timelineText;
+
+      state.lastEstimateSummary =
+        `Estimated Scope Summary:\n` +
+        `• Type: ${cfg.label}\n` +
+        `• Pages: ${pagesLabel}\n` +
+        `• Add-ons: ${selectedLabels.length ? selectedLabels.join(", ") : "None"}\n` +
+        `• Indicative Range: ${rangeText} (${state.currency})\n` +
+        `• Target Timeline: ${timelineText}`;
+    }
+
+    // Render FAQs
+    function renderFAQs() {
+      const list = document.getElementById("faq-list");
+      list.innerHTML = SITE_CONFIG.faqs.map((item, idx) => `
+        <div class="accordion-item rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] transition-colors" data-open="${idx === 0 ? "true" : "false"}">
+          <button type="button" class="accordion-trigger flex w-full items-center justify-between gap-4 px-5 py-4 text-left focus:outline-none">
+            <span class="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white">${item.q}</span>
+            <span class="accordion-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-indigo-500 transition-transform duration-200 font-mono text-base">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <p class="px-5 pb-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">${item.a}</p>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Sync Currency UI across entire page
+    function setCurrency(curr) {
+      state.currency = curr;
+      document.querySelectorAll(".currency-btn").forEach((btn) => {
+        const active = btn.dataset.currencyBtn === curr;
+        btn.className = `currency-btn rounded-lg px-2.5 py-1.5 font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+          active ? "bg-indigo-500 text-white" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+        }`;
+      });
+      renderPricing();
+      renderBudgetOptions();
+      updateEstimator();
+    }
+
+    // Modal Helpers
+    const modal = document.getElementById("detail-modal");
+    const modalBody = document.getElementById("modal-body");
+    function openModal(html) {
+      modalBody.innerHTML = html;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    // Prefill inquiry form & smooth scroll
+    function prefillQuoteForm({ service, details }) {
+      closeModal();
+      if (service) {
+        const serviceEl = document.getElementById("service");
+        for (const opt of serviceEl.options) {
+          if (opt.value.toLowerCase().includes(service.toLowerCase()) || service.toLowerCase().includes(opt.value.toLowerCase())) {
+            serviceEl.value = opt.value;
+            break;
+          }
+        }
+      }
+      if (details) {
+        document.getElementById("details").value = details;
+      }
+      document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+      showToast("Form pre-filled with your selection!");
+    }
+
+    // IntersectionObserver for scroll reveals
+    let revealObserver;
+    function observeReveals() {
+      if (!revealObserver) {
+        revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+      }
+      document.querySelectorAll(".reveal:not(.is-visible)").forEach((el) => revealObserver.observe(el));
+    }
+
+    // Theme toggle
+    function toggleTheme() {
+      document.documentElement.classList.toggle("dark");
+    }
+
+    // Initialize everything on DOMContentLoaded
+    document.addEventListener("DOMContentLoaded", () => {
+      // Apply brand config text
+      document.getElementById("brand-name-header").textContent = SITE_CONFIG.brandName;
+      document.getElementById("availability-badge").textContent = SITE_CONFIG.availabilityText;
+      document.getElementById("contact-email").textContent = SITE_CONFIG.email;
+      document.getElementById("contact-location").textContent = SITE_CONFIG.location;
+
+      // Render dynamic sections
+      renderServices();
+      renderPortfolioFilters();
+      renderPortfolioGrid();
+      renderProcess();
+      renderTechStack();
+      renderEstimatorAddons();
+      renderFAQs();
+      setCurrency(SITE_CONFIG.defaultCurrency);
+      observeReveals();
+
+      // Theme buttons
+      document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
+      document.getElementById("theme-toggle-mobile").addEventListener("click", toggleTheme);
+
+      // Mobile menu toggle
+      const mobileBtn = document.getElementById("mobile-menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      mobileBtn.addEventListener("click", () => {
+        const isHidden = mobileMenu.classList.toggle("hidden");
+        mobileBtn.setAttribute("aria-expanded", String(!isHidden));
+        document.getElementById("menu-icon-open").classList.toggle("hidden", !isHidden);
+        document.getElementById("menu-icon-close").classList.toggle("hidden", isHidden);
+      });
+      document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileMenu.classList.add("hidden");
+          document.getElementById("menu-icon-open").classList.remove("hidden");
+          document.getElementById("menu-icon-close").classList.add("hidden");
+        });
+      });
+
+      // Hero browser tabs
+      document.querySelectorAll(".hero-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.heroTab;
+          document.querySelectorAll(".hero-tab-btn").forEach((b) => {
+            b.className = "hero-tab-btn rounded-md px-2.5 py-1 transition-all " +
+              (b === btn ? "bg-indigo-500 text-white" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white");
+          });
+          document.querySelectorAll(".hero-panel").forEach((p) => p.classList.add("hidden"));
+          document.getElementById(`hero-panel-${target}`).classList.remove("hidden");
+        });
+      });
+
+      // Hero Desktop / Mobile viewport toggle
+      document.querySelectorAll(".viewport-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.viewport;
+          const shell = document.getElementById("hero-preview-shell");
+          const uiGrid = document.getElementById("hero-ui-grid");
+          document.querySelectorAll(".viewport-btn").forEach((b) => {
+            b.classList.toggle("text-indigo-500", b === btn);
+            b.classList.toggle("bg-slate-200/80", b === btn);
+            b.classList.toggle("dark:bg-slate-800", b === btn);
+            b.classList.toggle("text-slate-400", b !== btn);
+          });
+          if (mode === "mobile") {
+            shell.style.maxWidth = "300px";
+            uiGrid.className = "grid grid-cols-1 gap-2.5";
+          } else {
+            shell.style.maxWidth = "100%";
+            uiGrid.className = "grid grid-cols-3 gap-3";
+          }
+        });
+      });
+
+      // Global delegated click handlers
+      document.addEventListener("click", (e) => {
+        // Currency buttons
+        const cBtn = e.target.closest("[data-currency-btn]");
+        if (cBtn) setCurrency(cBtn.dataset.currencyBtn);
+
+        // Portfolio filter buttons
+        const fBtn = e.target.closest(".filter-btn");
+        if (fBtn) {
+          state.activeFilter = fBtn.dataset.filter;
+          renderPortfolioFilters();
+          renderPortfolioGrid();
+        }
+
+        // Service detail modal
+        const sBtn = e.target.closest(".open-service-btn");
+        if (sBtn) {
+          const s = SITE_CONFIG.services.find((x) => x.id === sBtn.dataset.serviceId);
+          if (s) {
+            openModal(`
+              <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-500 mb-3">${getServiceIcon(s.icon)}</span>
+              <h3 id="modal-title" class="font-display text-2xl font-bold text-slate-900 dark:text-white">${s.title}</h3>
+              <p class="mt-1 font-mono text-xs text-teal-600 dark:text-teal-400">Typical Timeline: ${s.timeline}</p>
+              <p class="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">${s.scopeDetails}</p>
+              <div class="mt-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#070B14] p-4">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-slate-500 mb-2">Included Deliverables</p>
+                <ul class="space-y-1.5 text-sm text-slate-700 dark:text-slate-200">
+                  ${s.deliverables.map((d) => `<li class="flex items-center gap-2"><span class="text-teal-500">✓</span>${d}</li>`).join("")}
+                </ul>
+              </div>
+              <button type="button" id="modal-request-service" class="mt-6 w-full rounded-xl bg-gradient-to-r from-indigo-500 to-teal-500 px-5 py-3 text-sm font-semibold text-white">Request This Service</button>
+            `);
+            document.getElementById("modal-request-service").addEventListener("click", () => {
+              prefillQuoteForm({ service: s.title, details: `Hi, I am interested in ${s.title}. Please share next steps.` });
+            });
+          }
+        }
+
+        // Case study modal
+        const pCard = e.target.closest(".project-card");
+        if (pCard) {
+          const p = SITE_CONFIG.projects.find((x) => x.id === pCard.dataset.projectId);
+          if (p) {
+            openModal(`
+              <div class="overflow-hidden rounded-xl mb-5 border border-slate-200 dark:border-slate-800">${renderProjectMockup(p.mockupType)}</div>
+              <span class="rounded-full bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-600 dark:text-teal-300">${p.badge}</span>
+              <h3 id="modal-title" class="mt-2 font-display text-2xl font-bold text-slate-900 dark:text-white">${p.title}</h3>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">${p.summary}</p>
+              <div class="mt-5">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-slate-500 mb-2">Engineering Highlights</p>
+                <ul class="space-y-1.5 text-sm text-slate-700 dark:text-slate-200">
+                  ${p.highlights.map((h) => `<li class="flex items-start gap-2"><span class="text-teal-500">✓</span><span>${h}</span></li>`).join("")}
+                </ul>
+              </div>
+              <p class="mt-4 rounded-xl bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-slate-800 p-3.5 text-xs text-slate-600 dark:text-slate-400"><strong class="text-slate-900 dark:text-white">Architecture Note:</strong> ${p.architectureNote}</p>
+              <div class="mt-4 flex flex-wrap gap-1.5">${p.tech.map((t) => `<span class="rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-1 font-mono text-[10px] text-slate-700 dark:text-slate-300">${t}</span>`).join("")}</div>
+              <button type="button" id="modal-build-similar" class="mt-6 w-full rounded-xl bg-gradient-to-r from-indigo-500 to-teal-500 px-5 py-3 text-sm font-semibold text-white">Build Something Similar</button>
+            `);
+            document.getElementById("modal-build-similar").addEventListener("click", () => {
+              prefillQuoteForm({ details: `Hi, I'd love to build a project similar to "${p.title}".` });
+            });
+          }
+        }
+
+        // Process step click
+        const stepBtn = e.target.closest(".process-step-btn");
+        if (stepBtn) {
+          state.activeStep = Number(stepBtn.dataset.stepIdx);
+          renderProcess();
+        }
+
+        // Pricing select plan
+        const planBtn = e.target.closest(".select-plan-btn");
+        if (planBtn) {
+          prefillQuoteForm({ details: `Hi, I'd like to inquire about the "${planBtn.dataset.planName}" package (${state.currency}).` });
+        }
+
+        // Estimator type buttons
+        const estTypeBtn = e.target.closest(".est-type-btn");
+        if (estTypeBtn) {
+          state.estType = estTypeBtn.dataset.estType;
+          updateEstimator();
+        }
+
+        // Estimator addon chips
+        const addonBtn = e.target.closest(".est-addon-btn");
+        if (addonBtn) {
+          const id = addonBtn.dataset.addonId;
+          if (state.estAddons.has(id)) state.estAddons.delete(id);
+          else state.estAddons.add(id);
+          renderEstimatorAddons();
+          updateEstimator();
+        }
+
+        // FAQ Accordion
+        const accTrigger = e.target.closest(".accordion-trigger");
+        if (accTrigger) {
+          const item = accTrigger.closest(".accordion-item");
+          const isOpen = item.getAttribute("data-open") === "true";
+          document.querySelectorAll(".accordion-item").forEach((el) => el.setAttribute("data-open", "false"));
+          item.setAttribute("data-open", String(!isOpen));
+        }
+      });
+
+      // Modal close triggers
+      document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+      // Estimator slider
+      document.getElementById("est-pages").addEventListener("input", (e) => {
+        state.estPages = Number(e.target.value);
+        updateEstimator();
+      });
+
+      // Use estimate in quote button
+      document.getElementById("use-estimate-btn").addEventListener("click", () => {
+        prefillQuoteForm({ details: state.lastEstimateSummary });
+      });
+
+      // Copy email button
+      document.getElementById("copy-email-btn").addEventListener("click", () => {
+        copyText(SITE_CONFIG.email, "Email address copied to clipboard!");
+      });
+
+      // Contact form validation & submission
+      const form = document.getElementById("quote-form");
+      const confirmation = document.getElementById("form-confirmation");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        let valid = true;
+
+        const checks = [
+          { id: "fullName", msg: "Please enter your full name.", test: (v) => v.trim().length >= 2 },
+          { id: "email", msg: "Please enter a valid email address.", test: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
+          { id: "service", msg: "Please select a service.", test: (v) => v.trim().length > 0 },
+          { id: "details", msg: "Please share a few details about your project.", test: (v) => v.trim().length >= 8 },
+        ];
+
+        checks.forEach(({ id, msg, test }) => {
+          const input = document.getElementById(id);
+          const errEl = document.querySelector(`[data-error="${id}"]`);
+          if (!test(input.value)) {
+            errEl.textContent = msg;
+            errEl.classList.remove("hidden");
+            input.classList.add("border-rose-500");
+            valid = false;
+          } else {
+            errEl.classList.add("hidden");
+            input.classList.remove("border-rose-500");
+          }
+        });
+
+        if (!valid) return;
+
+        const ref = `CS-${Date.now().toString(36).toUpperCase().slice(-5)}`;
+        const summary = [
+          `Reference: #${ref}`,
+          `Name: ${form.fullName.value.trim()}`,
+          `Email: ${form.email.value.trim()}`,
+          `Company: ${form.company.value.trim() || "—"}`,
+          `Service: ${form.service.value}`,
+          `Budget (${state.currency}): ${form.budget.value}`,
+          `Timeline: ${form.timeline.value}`,
+          `Details:\n${form.details.value.trim()}`,
+        ].join("\n");
+
+        document.getElementById("confirm-ref").textContent = `Reference: #${ref}`;
+        document.getElementById("confirm-summary").textContent = summary;
+        document.getElementById("mailto-brief-link").href =
+          `mailto:${encodeURIComponent(SITE_CONFIG.email)}?subject=${encodeURIComponent(`New Project Inquiry #${ref} — ${form.service.value}`)}&body=${encodeURIComponent(summary)}`;
+
+        form.classList.add("hidden");
+        confirmation.classList.remove("hidden");
+        showToast("Project brief ready to send!");
+      });
+
+      document.getElementById("copy-brief-btn").addEventListener("click", () => {
+        copyText(document.getElementById("confirm-summary").textContent, "Project brief copied to clipboard!");
+      });
+
+      document.getElementById("reset-form-btn").addEventListener("click", () => {
+        form.reset();
+        confirmation.classList.add("hidden");
+        form.classList.remove("hidden");
+      });
+    });
+  </script>
+</body>
+</html>
